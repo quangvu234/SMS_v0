@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import status_chip %}
+
+{% block title %}Hồ sơ cá nhân — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Hồ sơ cá nhân{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <div class="card-header">
+    <h2 class="card-title">Thông tin cá nhân (chỉ đọc)</h2>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('auth.change_password') }}">Đổi mật khẩu</a>
+  </div>
+
+  {% if data.kind == 'STUDENT' %}
+    {% set sv = data.profile %}
+    <div class="grid-2">
+      <div><strong>Mã học viên:</strong> <code>{{ sv.ma_sv }}</code></div>
+      <div><strong>Họ tên:</strong> {{ sv.ho_ten }}</div>
+      <div><strong>Ngày sinh:</strong> {{ format_date_vn(sv.ngay_sinh) }}</div>
+      <div><strong>Giới tính:</strong> {{ sv.gioi_tinh }}</div>
+      <div><strong>Lớp chuyên ngành:</strong> {{ sv.ma_lop }} — {{ sv.ten_lop }}</div>
+      <div><strong>Chuyên ngành:</strong> {{ sv.ten_cn }}</div>
+      <div><strong>Khoa:</strong> {{ sv.ten_khoa }}</div>
+      <div><strong>Khóa tuyển sinh:</strong> {{ sv.ma_khoa_ts }} ({{ sv.nam_nhap_hoc }})</div>
+      <div><strong>Email:</strong> {{ sv.email or '—' }}</div>
+      <div><strong>Số điện thoại:</strong> {{ sv.sdt or '—' }}</div>
+      <div><strong>Quê quán:</strong> {{ sv.que_quan or '—' }}</div>
+      <div>
+        <strong>Trạng thái học tập:</strong>
+        {% if sv.trang_thai == 'DANG_HOC' %}
+          {{ status_chip('Đang học', 'success') }}
+        {% elif sv.trang_thai == 'DA_TOT_NGHIEP' %}
+          {{ status_chip('Đã tốt nghiệp', 'info') }}
+        {% else %}
+          {{ status_chip('Thôi học', 'warning') }}
+        {% endif %}
+      </div>
+    </div>
+  {% elif data.kind == 'LECTURER' %}
+    {% set gv = data.profile %}
+    <div class="grid-2">
+      <div><strong>Mã giảng viên:</strong> <code>{{ gv.ma_gv }}</code></div>
+      <div><strong>Họ tên:</strong> {{ gv.ho_ten }}</div>
+      <div><strong>Khoa:</strong> {{ gv.ten_khoa }}</div>
+      <div><strong>Học vị:</strong> {{ gv.hoc_vi or '—' }}</div>
+      <div><strong>Email:</strong> {{ gv.email or '—' }}</div>
+      <div><strong>Số điện thoại:</strong> {{ gv.sdt or '—' }}</div>
+    </div>
+  {% else %}
+    <div class="grid-2">
+      <div><strong>Tên đăng nhập:</strong> <code>{{ data.profile.username }}</code></div>
+      <div><strong>Vai trò:</strong> {{ data.profile.role_label }}</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

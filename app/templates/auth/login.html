@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}Đăng nhập — Hệ thống quản lý học viên{% endblock %}
+
+{% block guest_content %}
+<div class="auth-header">
+  <div class="brand-mark" aria-hidden="true">QL</div>
+  <h1 class="card-title" style="font-size: 20px;">Hệ thống quản lý học viên</h1>
+  <p class="text-muted" style="margin: 6px 0 0;">Đăng nhập bằng tài khoản được cấp</p>
+</div>
+
+<form method="post" action="{{ url_for('auth.login') }}">
+  {{ csrf_input() }}
+  <div class="form-group">
+    <label class="form-label" for="username">Tên đăng nhập (Mã định danh)</label>
+    <input class="form-control" id="username" name="username" type="text" value="{{ username or '' }}" required autofocus autocomplete="username">
+  </div>
+  <div class="form-group">
+    <label class="form-label" for="password">Mật khẩu</label>
+    <input class="form-control" id="password" name="password" type="password" required autocomplete="current-password">
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Đăng nhập</button>
+  </div>
+</form>
+{% endblock %}

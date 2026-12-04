@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa chuyên ngành' if is_edit else 'Thêm chuyên ngành' }}{% endblock %}
+{% block page_title %}{{ 'Sửa chuyên ngành' if is_edit else 'Thêm chuyên ngành mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label class="form-label" for="ma_cn">Mã chuyên ngành</label>
+      <input class="form-control" id="ma_cn" name="ma_cn" value="{{ item.ma_cn or '' }}" maxlength="30" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ten_cn">Tên chuyên ngành</label>
+      <input class="form-control" id="ten_cn" name="ten_cn" value="{{ item.ten_cn or '' }}" maxlength="150" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="khoa_id">Khoa quản lý</label>
+      <select class="form-control" id="khoa_id" name="khoa_id" required>
+        <option value="">-- Chọn khoa --</option>
+        {% for k in khoas %}
+        <option value="{{ k.id }}" {% if item.khoa_id|string == k.id|string %}selected{% endif %}>{{ k.ma_khoa }} — {{ k.ten_khoa }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.chuyen_nganh_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

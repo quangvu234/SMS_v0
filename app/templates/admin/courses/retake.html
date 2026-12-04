@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, empty_state, status_chip %}
+
+{% block title %}Ghi danh học lại {{ data.lhp.ma_lhp }} — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Ghi danh học lại — {{ data.lhp.ma_lhp }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('admin.lhp_list') }}">Lớp học phần</a>
+  <span>/</span>
+  <a href="{{ url_for('admin.lhp_detail', lhp_id=data.lhp.id) }}">{{ data.lhp.ma_lhp }}</a>
+  <span>/</span>
+  <span>Ghi danh học lại</span>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Môn {{ data.lhp.ma_mon }} — {{ data.lhp.ten_mon }} ({{ data.lhp.ma_khoa_ts }})</h2>
+      <div class="text-muted" style="font-size: 13px;">
+        Chỉ nhận học viên đang học thuộc khóa trước ({{ '< ' ~ data.lhp.nam_nhap_hoc }}), có kết quả chính thức không đạt đã khóa, chưa ghi danh môn này trong {{ data.lhp.ten_hoc_ky }} ({{ data.lhp.nam_hoc }}).
+      </div>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.lhp_detail', lhp_id=data.lhp.id) }}">Quay lại chi tiết LHP</a>
+  </div>
+
+  {% if not data.can_enroll %}
+  <div class="snackbar snackbar-warning" role="status" style="margin-bottom: 16px;">
+    <span>Lớp học phần đã khóa hoặc đã quá hạn khóa điểm, không thể thêm ghi danh học lại.</span>
+  </div>
+  {% endif %}
+
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Tìm theo mã hoặc họ tên học viên</label>
+      <input class="form-control" id="search" name="search" value="{{ data.search }}" placeholder="VD: HVDEMO01">
+    </div>
+    <button type="submit" class="btn btn-secondary">Tìm ứng viên</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.lhp_retake', lhp_id=data.lhp.id) }}">Hiện tất cả</a>
+  </form>
+
+  {% if data.diagnosis_message %}
+  <div class="snackbar snackbar-warning" role="status" style="margin-bottom: 16px;">
+    <span><strong>Lý do không đủ điều kiện:</strong> {{ data.diagnosis_message }}</span>
+  </div>
+  {% endif %}
+
+  {% if data.candidates %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã HV</th>
+          <th>Họ tên</th>
+          <th>Lớp gốc</th>
+          <th>Khóa</th>
+          <th>Lần học trước</th>
+          <th class="text-center">ĐTK gần nhất</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in data.candidates %}
+        <tr>
+          <td><code>{{ c.ma_sv }}</code></td>
+          <td>{{ c.ho_ten }}</td>
+          <td>{{ c.ma_lop }}</td>
+          <td>{{ c.ma_khoa_ts }} ({{ c.nam_nhap_hoc }})</td>
+          <td>{{ c.prev_ma_lhp }} ({{ c.prev_ten_hoc_ky }} {{ c.prev_nam_hoc }})</td>
+          <td class="text-center">{{ status_chip(format_tk_100(c.official_tk_100), 'error') }}</td>
+          <td class="text-right">
+            {% if data.can_enroll %}
+            <form method="post" class="inline-form" data-confirm="Ghi danh học lại học viên {{ c.ma_sv }} vào lớp học phần {{ data.lhp.ma_lhp }}?">
+              {{ csrf_input() }}
+              <input type="hidden" name="ma_sv" value="{{ c.ma_sv }}">
+              <button type="submit" class="btn btn-primary btn-sm">Ghi danh học lại</button>
+            </form>
+            {% else %}
+              <span class="text-muted">Đã đóng</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('Không có học viên nào đủ điều kiện học lại phù hợp.') }}
+  {% endif %}
+</div>
+{% endblock %}

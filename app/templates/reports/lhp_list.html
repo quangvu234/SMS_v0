@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, pagination_bar, status_chip %}
+
+{% block title %}Bảng điểm Lớp học phần — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Tra cứu Bảng điểm Lớp học phần{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Mã LHP / Môn học</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="hoc_ky_id">Học kỳ</label>
+      <select class="form-control" id="hoc_ky_id" name="hoc_ky_id">
+        <option value="">Tất cả học kỳ</option>
+        {% for hk in semesters %}
+        <option value="{{ hk.id }}" {% if filters.hoc_ky_id == hk.id %}selected{% endif %}>{{ hk.ten_hoc_ky }} ({{ hk.nam_hoc }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="mon_hoc_id">Môn học</label>
+      <select class="form-control" id="mon_hoc_id" name="mon_hoc_id">
+        <option value="">Tất cả môn</option>
+        {% for mh in subjects %}
+        <option value="{{ mh.id }}" {% if filters.mon_hoc_id == mh.id %}selected{% endif %}>{{ mh.ma_mon }} — {{ mh.ten_mon }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="trang_thai_diem">Trạng thái</label>
+      <select class="form-control" id="trang_thai_diem" name="trang_thai_diem">
+        <option value="">Tất cả</option>
+        <option value="CHUA_KHOA" {% if filters.trang_thai_diem == 'CHUA_KHOA' %}selected{% endif %}>Chưa khóa</option>
+        <option value="DA_KHOA" {% if filters.trang_thai_diem == 'DA_KHOA' %}selected{% endif %}>Đã khóa</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('reports.lhp_list') }}">Đặt lại</a>
+  </form>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã LHP</th>
+          <th>Môn học</th>
+          <th>Học kỳ</th>
+          <th>Giảng viên</th>
+          <th class="text-center">TC</th>
+          <th class="text-center">Sĩ số</th>
+          <th class="text-center">Đủ điểm</th>
+          <th>Trạng thái</th>
+          <th class="text-right">Bảng điểm</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in data['items'] %}
+        <tr>
+          <td><code>{{ item.ma_lhp }}</code></td>
+          <td>{{ item.ten_mon }}<div class="text-muted" style="font-size: 12px;">{{ item.ma_mon }}</div></td>
+          <td>{{ item.ten_hoc_ky }} ({{ item.nam_hoc }})</td>
+          <td>{{ item.gv_ho_ten }}</td>
+          <td class="text-center">{{ item.so_tin_chi_snapshot }}</td>
+          <td class="text-center">{{ item.si_so }}</td>
+          <td class="text-center">{{ item.so_du_diem }} / {{ item.si_so }}</td>
+          <td>
+            {% if item.trang_thai_diem == 'DA_KHOA' %}
+              {{ status_chip('Đã khóa', 'neutral') }}
+            {% else %}
+              {{ status_chip('Chưa khóa', 'info') }}
+            {% endif %}
+          </td>
+          <td class="text-right">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('reports.lhp_transcript', lhp_id=item.id) }}">Xem bảng điểm</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('reports.lhp_list'), filters) }}
+  {% else %}
+    {{ empty_state('Không tìm thấy lớp học phần nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

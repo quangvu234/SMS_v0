@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa khóa tuyển sinh' if is_edit else 'Thêm khóa tuyển sinh' }}{% endblock %}
+{% block page_title %}{{ 'Sửa khóa tuyển sinh' if is_edit else 'Thêm khóa tuyển sinh mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label class="form-label" for="ma_khoa_ts">Mã khóa tuyển sinh</label>
+      <input class="form-control" id="ma_khoa_ts" name="ma_khoa_ts" value="{{ item.ma_khoa_ts or '' }}" maxlength="30" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ten_khoa_ts">Tên khóa tuyển sinh</label>
+      <input class="form-control" id="ten_khoa_ts" name="ten_khoa_ts" value="{{ item.ten_khoa_ts or '' }}" maxlength="150" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="nam_nhap_hoc">Năm nhập học</label>
+      <input class="form-control" id="nam_nhap_hoc" name="nam_nhap_hoc" type="number" min="1990" max="2100" value="{{ item.nam_nhap_hoc or '' }}" required>
+      <span class="form-help">Liên kết với HK1 năm học tương ứng để kiểm tra hạn tiếp nhận học viên mới.</span>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.khoa_ts_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

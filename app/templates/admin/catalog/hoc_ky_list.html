@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, empty_state, pagination_bar %}
+
+{% block title %}Danh mục Học kỳ — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Danh mục Học kỳ{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="inline-form" style="flex: 1;">
+      <input class="form-control" name="search" value="{{ search }}" placeholder="Tìm năm học hoặc HK1/HK2..." style="max-width: 280px;">
+      <button type="submit" class="btn btn-secondary">Tìm</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('admin.hoc_ky_create') }}">+ Thêm học kỳ</a>
+  </div>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Năm học</th>
+          <th>Học kỳ</th>
+          <th>Ngày bắt đầu</th>
+          <th>Ngày kết thúc</th>
+          <th>Hạn khóa điểm (giờ VN)</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data['items'] %}
+        <tr>
+          <td>{{ row.nam_hoc }}</td>
+          <td><strong>{{ row.ten_hoc_ky }}</strong></td>
+          <td>{{ format_date_vn(row.ngay_bat_dau) }}</td>
+          <td>{{ format_date_vn(row.ngay_ket_thuc) }}</td>
+          <td>{{ format_utc_to_local(row.han_khoa_diem) }}</td>
+          <td class="text-right">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.hoc_ky_edit', hk_id=row.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('admin.hoc_ky_delete', hk_id=row.id) }}" class="inline-form" data-confirm="Xóa {{ row.ten_hoc_ky }} ({{ row.nam_hoc }})?">
+              {{ csrf_input() }}
+              <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('admin.hoc_ky_list'), {'search': search}) }}
+  {% else %}
+    {{ empty_state('Chưa có học kỳ nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

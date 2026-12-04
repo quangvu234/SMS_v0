@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, empty_state, pagination_bar %}
+
+{% block title %}Danh mục Chuyên ngành — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Danh mục Chuyên ngành{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="filter-bar" style="flex: 1; margin-bottom: 0;">
+      <div class="form-group">
+        <label class="form-label" for="khoa_id">Khoa</label>
+        <select class="form-control" id="khoa_id" name="khoa_id">
+          <option value="">Tất cả khoa</option>
+          {% for k in khoas %}
+          <option value="{{ k.id }}" {% if filters.khoa_id == k.id %}selected{% endif %}>{{ k.ten_khoa }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="search">Tìm kiếm</label>
+        <input class="form-control" id="search" name="search" value="{{ filters.search }}" placeholder="Mã hoặc tên chuyên ngành...">
+      </div>
+      <button type="submit" class="btn btn-secondary">Lọc</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('admin.chuyen_nganh_create') }}">+ Thêm chuyên ngành</a>
+  </div>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã chuyên ngành</th>
+          <th>Tên chuyên ngành</th>
+          <th>Khoa quản lý</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data['items'] %}
+        <tr>
+          <td><code>{{ row.ma_cn }}</code></td>
+          <td>{{ row.ten_cn }}</td>
+          <td>{{ row.ten_khoa }} (<code>{{ row.ma_khoa }}</code>)</td>
+          <td class="text-right">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.chuyen_nganh_edit', cn_id=row.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('admin.chuyen_nganh_delete', cn_id=row.id) }}" class="inline-form" data-confirm="Xóa chuyên ngành {{ row.ma_cn }}?">
+              {{ csrf_input() }}
+              <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('admin.chuyen_nganh_list'), filters) }}
+  {% else %}
+    {{ empty_state('Chưa có chuyên ngành nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

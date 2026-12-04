@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa học kỳ' if is_edit else 'Thêm học kỳ' }}{% endblock %}
+{% block page_title %}{{ 'Sửa học kỳ' if is_edit else 'Thêm học kỳ mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="nam_bat_dau">Năm bắt đầu năm học</label>
+        <input class="form-control" id="nam_bat_dau" name="nam_bat_dau" type="number" min="1990" max="2100" value="{{ item.nam_bat_dau or '' }}" required>
+        <span class="form-help">Ví dụ: 2026 sẽ tạo năm học 2026-2027.</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="so_hoc_ky">Học kỳ</label>
+        <select class="form-control" id="so_hoc_ky" name="so_hoc_ky" required>
+          <option value="1" {% if item.so_hoc_ky|string == '1' %}selected{% endif %}>HK1</option>
+          <option value="2" {% if item.so_hoc_ky|string == '2' %}selected{% endif %}>HK2</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="ngay_bat_dau">Ngày bắt đầu</label>
+        <input class="form-control" id="ngay_bat_dau" name="ngay_bat_dau" type="date" value="{{ item.ngay_bat_dau or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ngay_ket_thuc">Ngày kết thúc</label>
+        <input class="form-control" id="ngay_ket_thuc" name="ngay_ket_thuc" type="date" value="{{ item.ngay_ket_thuc or '' }}" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="han_khoa_diem">Hạn khóa điểm (giờ Asia/Ho_Chi_Minh)</label>
+      <input class="form-control" id="han_khoa_diem" name="han_khoa_diem" type="datetime-local" value="{{ han_local if is_edit else (item.han_khoa_diem or '') }}" required>
+      <span class="form-help">Không gia hạn sau khi học kỳ đã được lớp học phần sử dụng (D11).</span>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.hoc_ky_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

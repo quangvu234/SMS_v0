@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, pagination_bar, status_chip %}
+
+{% block title %}Yêu cầu sửa điểm của tôi — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Yêu cầu sửa điểm đã gửi{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Mã HV / Mã LHP</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="trang_thai">Trạng thái</label>
+      <select class="form-control" id="trang_thai" name="trang_thai">
+        <option value="">Tất cả</option>
+        <option value="CHO_DUYET" {% if filters.trang_thai == 'CHO_DUYET' %}selected{% endif %}>Chờ duyệt</option>
+        <option value="DA_DUYET" {% if filters.trang_thai == 'DA_DUYET' %}selected{% endif %}>Đã duyệt</option>
+        <option value="TU_CHOI" {% if filters.trang_thai == 'TU_CHOI' %}selected{% endif %}>Từ chối</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('lecturer.grade_requests_list') }}">Đặt lại</a>
+  </form>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>LHP / Môn</th>
+          <th>Học viên</th>
+          <th>Điểm đề xuất</th>
+          <th>Lý do</th>
+          <th>Trạng thái</th>
+          <th>Phản hồi duyệt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in data['items'] %}
+        <tr>
+          <td>#{{ r.id }}</td>
+          <td><code>{{ r.ma_lhp }}</code><div class="text-muted" style="font-size: 12px;">{{ r.ten_mon }}</div></td>
+          <td><code>{{ r.ma_sv }}</code> — {{ r.sv_ho_ten }}</td>
+          <td>
+            {% if r.new_diem_cc_10 is not none %}<div>CC &rarr; <strong>{{ format_grade_10(r.new_diem_cc_10) }}</strong></div>{% endif %}
+            {% if r.new_diem_gk_10 is not none %}<div>GK &rarr; <strong>{{ format_grade_10(r.new_diem_gk_10) }}</strong></div>{% endif %}
+            {% if r.new_diem_ck_10 is not none %}<div>CK &rarr; <strong>{{ format_grade_10(r.new_diem_ck_10) }}</strong></div>{% endif %}
+          </td>
+          <td>{{ r.ly_do }}</td>
+          <td>
+            {% if r.trang_thai == 'CHO_DUYET' %}
+              {{ status_chip('Chờ duyệt', 'warning') }}
+            {% elif r.trang_thai == 'DA_DUYET' %}
+              {{ status_chip('Đã duyệt', 'success') }}
+            {% else %}
+              {{ status_chip('Từ chối', 'error') }}
+            {% endif %}
+          </td>
+          <td>
+            {% if r.ngay_duyet %}
+              <div>{{ format_utc_to_local(r.ngay_duyet) }}</div>
+              {% if r.ghi_chu_duyet %}<div class="text-muted" style="font-size: 12px;">{{ r.ghi_chu_duyet }}</div>{% endif %}
+            {% else %}
+              <span class="text-muted">Đang chờ Admin xử lý</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('lecturer.grade_requests_list'), filters) }}
+  {% else %}
+    {{ empty_state('Bạn chưa gửi yêu cầu sửa điểm nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

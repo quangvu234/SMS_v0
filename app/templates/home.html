@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Trang chủ{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Xin chào, {{ actor.display_name }}</h2>
+  </div>
+  <p class="text-muted" style="margin: 0;">
+    Bạn đang đăng nhập với vai trò <strong>{{ actor.role_label }}</strong> (tài khoản <code>{{ actor.username }}</code>).
+    Chọn tác vụ nhanh bên dưới hoặc từ thanh điều hướng bên trái.
+  </p>
+</div>
+
+{% if actor.role == 'ADMIN' %}
+  {% if stats %}
+  <div class="grid-4" style="margin-bottom: 16px;">
+    <div class="stat-card">
+      <div class="stat-label">Học viên</div>
+      <div class="stat-value">{{ stats.sinh_vien }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Giảng viên</div>
+      <div class="stat-value">{{ stats.giang_vien }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lớp học phần</div>
+      <div class="stat-value">{{ stats.lop_hoc_phan }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Yêu cầu sửa điểm chờ duyệt</div>
+      <div class="stat-value">{{ stats.yeu_cau_cho_duyet }}</div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="grid-3">
+    <div class="action-card">
+      <div>
+        <h3>Danh mục &amp; Hồ sơ</h3>
+        <p>Quản lý khoa, chuyên ngành, khóa, lớp, môn học, học kỳ và hồ sơ học viên, giảng viên.</p>
+      </div>
+      <div><a class="btn btn-primary btn-sm" href="{{ url_for('admin.sinh_vien_list') }}">Quản lý học viên</a></div>
+    </div>
+    <div class="action-card">
+      <div>
+        <h3>Lớp học phần &amp; Học lại</h3>
+        <p>Mở lớp học phần, tự động ghi danh, ghi danh học lại và khóa bảng điểm.</p>
+      </div>
+      <div><a class="btn btn-primary btn-sm" href="{{ url_for('admin.lhp_list') }}">Quản lý LHP</a></div>
+    </div>
+    <div class="action-card">
+      <div>
+        <h3>Yêu cầu sửa điểm &amp; Bảng điểm</h3>
+        <p>Phê duyệt yêu cầu sau khóa, tra cứu 3 loại bảng điểm và nhật ký hệ thống.</p>
+      </div>
+      <div><a class="btn btn-primary btn-sm" href="{{ url_for('admin.grade_requests_list') }}">Duyệt sửa điểm</a></div>
+    </div>
+  </div>
+{% elif actor.role == 'LECTURER' %}
+  <div class="grid-3">
+    <div class="action-card">
+      <div>
+        <h3>Lớp phụ trách &amp; Nhập điểm</h3>
+        <p>Xem danh sách học viên các lớp mình phụ trách và nhập điểm CC, GK, CK trước hạn.</p>
+      </div>
+      <div><a class="btn btn-primary btn-sm" href="{{ url_for('lecturer.courses_list') }}">Mở lớp phụ trách</a></div>
+    </div>
+    <div class="action-card">
+      <div>
+        <h3>Yêu cầu sửa điểm</h3>
+        <p>Theo dõi trạng thái các yêu cầu sửa/bổ sung điểm đã gửi sau khi khóa bảng điểm.</p>
+      </div>
+      <div><a class="btn btn-secondary btn-sm" href="{{ url_for('lecturer.grade_requests_list') }}">Xem yêu cầu</a></div>
+    </div>
+    <div class="action-card">
+      <div>
+        <h3>Tra cứu điểm</h3>
+        <p>Tra cứu điểm tổng hợp và chi tiết theo khóa, lớp, năm học, học kỳ hoặc lớp học phần.</p>
+      </div>
+      <div><a class="btn btn-secondary btn-sm" href="{{ url_for('reports.lookup') }}">Tra cứu điểm</a></div>
+    </div>
+  </div>
+{% else %}
+  <div class="grid-3">
+    <div class="action-card">
+      <div>
+        <h3>Lớp học phần của tôi</h3>
+        <p>Xem các lớp học phần đã ghi danh (gồm lớp học lại) và điểm mới nhất được công bố.</p>
+      </div>
+      <div><a class="btn btn-primary btn-sm" href="{{ url_for('student.courses_list') }}">Xem lớp học phần</a></div>
+    </div>
+    <div class="action-card">
+      <div>
+        <h3>Bảng điểm cá nhân</h3>
+        <p>Xem kết quả từng học kỳ, lần học chính thức, ĐTB học kỳ, ĐTB tích lũy và tín chỉ.</p>
+      </div>
+      <div><a class="btn btn-primary btn-sm" href="{{ url_for('reports.my_transcript') }}">Xem bảng điểm</a></div>
+    </div>
+    <div class="action-card">
+      <div>
+        <h3>Hồ sơ cá nhân</h3>
+        <p>Kiểm tra thông tin hồ sơ học viên, lớp chuyên ngành và đổi mật khẩu tài khoản.</p>
+      </div>
+      <div><a class="btn btn-secondary btn-sm" href="{{ url_for('main.profile') }}">Xem hồ sơ</a></div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

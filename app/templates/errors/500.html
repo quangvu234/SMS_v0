@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Lỗi hệ thống (500){% endblock %}
+{% block page_title %}Đã xảy ra lỗi{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <h2 class="card-title">Không thể hoàn tất yêu cầu</h2>
+  <p class="text-muted">{{ message or 'Hệ thống gặp sự cố trong quá trình xử lý. Vui lòng thử lại sau.' }}</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Về trang chủ</a>
+</div>
+{% endblock %}
+
+{% block guest_content %}
+<h1 class="card-title">Không thể hoàn tất yêu cầu</h1>
+<p class="text-muted">{{ message or 'Hệ thống gặp sự cố trong quá trình xử lý. Vui lòng thử lại sau.' }}</p>
+<a class="btn btn-primary" href="{{ url_for('auth.login') }}">Về trang đăng nhập</a>
+{% endblock %}

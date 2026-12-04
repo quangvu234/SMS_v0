@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, grade_result_chip, lock_status_chip, pagination_bar, status_chip %}
+
+{% block title %}Bảng điểm {{ data.lhp.ma_lhp }} — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Bảng điểm Lớp học phần: {{ data.lhp.ma_lhp }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('reports.lookup', mode='lhp') }}">Tra cứu điểm</a>
+  <span>/</span>
+  <span>{{ data.lhp.ma_lhp }}</span>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ data.lhp.ma_mon }} — {{ data.lhp.ten_mon }}</h2>
+      <div class="text-muted" style="font-size: 13px; margin-top: 4px;">
+        Học kỳ: <strong>{{ data.lhp.ten_hoc_ky }} ({{ data.lhp.nam_hoc }})</strong> &bull;
+        Giảng viên: <strong>{{ data.lhp.gv_ho_ten }}</strong> &bull;
+        Tín chỉ: <strong>{{ data.lhp.so_tin_chi_snapshot }}</strong>
+      </div>
+    </div>
+    <div>
+      {% if data.lhp.trang_thai_diem == 'DA_KHOA' %}
+        {{ status_chip('Đã khóa điểm', 'neutral') }}
+      {% else %}
+        {{ status_chip('Chưa khóa điểm', 'info') }}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom: 16px;">
+    <div class="stat-card">
+      <div class="stat-label">Sĩ số</div>
+      <div class="stat-value">{{ data.summary.si_so }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Đã có ĐTK</div>
+      <div class="stat-value">{{ data.summary.du_diem }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Số HV đạt</div>
+      <div class="stat-value">{{ data.summary.so_dat }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Số HV chưa đạt</div>
+      <div class="stat-value">{{ data.summary.so_chua_dat }}</div>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Mã HV / Họ tên</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="lop_cn_id">Lọc theo lớp chuyên ngành gốc</label>
+      <select class="form-control" id="lop_cn_id" name="lop_cn_id">
+        <option value="">Tất cả lớp</option>
+        {% for cl in data.student_classes %}
+        <option value="{{ cl.id }}" {% if filters.lop_cn_id == cl.id %}selected{% endif %}>{{ cl.ma_lop }} — {{ cl.ten_lop }} ({{ cl.ma_khoa_ts }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('reports.lhp_transcript', lhp_id=data.lhp.id) }}">Đặt lại</a>
+  </form>
+
+  {% if data.rows %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã HV</th>
+          <th>Họ tên</th>
+          <th>Lớp CN</th>
+          <th>Hình thức</th>
+          <th class="text-center">CC (10%)</th>
+          <th class="text-center">GK (30%)</th>
+          <th class="text-center">CK (60%)</th>
+          <th class="text-center">ĐTK</th>
+          <th>Xếp loại</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in data.rows %}
+        <tr>
+          <td><a href="{{ url_for('reports.student_transcript', sv_id=r.sinh_vien_id) }}"><code>{{ r.ma_sv }}</code></a></td>
+          <td>{{ r.ho_ten }}</td>
+          <td>{{ r.ma_lop }}</td>
+          <td>
+            {% if r.nguon_ghi_danh == 'RETAKE' %}
+              {{ status_chip('Học lại', 'warning') }}
+            {% else %}
+              {{ status_chip('Chính khóa', 'info') }}
+            {% endif %}
+          </td>
+          <td class="text-center">{{ format_grade_10(r.diem_cc_10) }}</td>
+          <td class="text-center">{{ format_grade_10(r.diem_gk_10) }}</td>
+          <td class="text-center">{{ format_grade_10(r.diem_ck_10) }}</td>
+          <td class="text-center"><strong>{{ format_tk_100(r.diem_tk_100) }}</strong></td>
+          <td>{{ grade_result_chip(r.dat, xep_loai_label(r.xep_loai)) }}</td>
+          <td>{{ lock_status_chip(data.lhp.trang_thai_diem) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('reports.lhp_transcript', lhp_id=data.lhp.id), filters) }}
+  {% else %}
+    {{ empty_state('Không có học viên nào phù hợp.') }}
+  {% endif %}
+</div>
+{% endblock %}

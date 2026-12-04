@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa lớp chuyên ngành' if is_edit else 'Thêm lớp chuyên ngành' }}{% endblock %}
+{% block page_title %}{{ 'Sửa lớp chuyên ngành' if is_edit else 'Thêm lớp chuyên ngành mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label class="form-label" for="ma_lop">Mã lớp chuyên ngành</label>
+      <input class="form-control" id="ma_lop" name="ma_lop" value="{{ item.ma_lop or '' }}" maxlength="30" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ten_lop">Tên lớp chuyên ngành</label>
+      <input class="form-control" id="ten_lop" name="ten_lop" value="{{ item.ten_lop or '' }}" maxlength="150" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="chuyen_nganh_id">Chuyên ngành</label>
+      <select class="form-control" id="chuyen_nganh_id" name="chuyen_nganh_id" required>
+        <option value="">-- Chọn chuyên ngành --</option>
+        {% for m in majors %}
+        <option value="{{ m.id }}" {% if item.chuyen_nganh_id|string == m.id|string %}selected{% endif %}>{{ m.ma_cn }} — {{ m.ten_cn }} ({{ m.ten_khoa }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="khoa_ts_id">Khóa tuyển sinh</label>
+      <select class="form-control" id="khoa_ts_id" name="khoa_ts_id" required>
+        <option value="">-- Chọn khóa --</option>
+        {% for c in cohorts %}
+        <option value="{{ c.id }}" {% if item.khoa_ts_id|string == c.id|string %}selected{% endif %}>{{ c.ma_khoa_ts }} — {{ c.ten_khoa_ts }} ({{ c.nam_nhap_hoc }})</option>
+        {% endfor %}
+      </select>
+      <span class="form-help">Mỗi cặp (chuyên ngành, khóa) chỉ có duy nhất một lớp (D01).</span>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.lop_cn_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

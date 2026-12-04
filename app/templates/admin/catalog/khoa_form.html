@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa khoa' if is_edit else 'Thêm khoa' }}{% endblock %}
+{% block page_title %}{{ 'Sửa khoa' if is_edit else 'Thêm khoa mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label class="form-label" for="ma_khoa">Mã khoa</label>
+      <input class="form-control" id="ma_khoa" name="ma_khoa" value="{{ item.ma_khoa or '' }}" maxlength="30" required>
+      <span class="form-help">Chữ không dấu, số, '_' hoặc '-', tối đa 30 ký tự.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ten_khoa">Tên khoa</label>
+      <input class="form-control" id="ten_khoa" name="ten_khoa" value="{{ item.ten_khoa or '' }}" maxlength="150" required>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.khoa_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

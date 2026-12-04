@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, pagination_bar, status_chip %}
+
+{% block title %}Lịch sử thay đổi điểm — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Lịch sử thay đổi điểm{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Mã HV / Mã LHP / Tác nhân</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="nguon_thay_doi">Nguồn thay đổi</label>
+      <select class="form-control" id="nguon_thay_doi" name="nguon_thay_doi">
+        <option value="">Tất cả</option>
+        <option value="NHAP_DIEM" {% if filters.nguon_thay_doi == 'NHAP_DIEM' %}selected{% endif %}>Nhập điểm</option>
+        <option value="KHOA_THU_CONG" {% if filters.nguon_thay_doi == 'KHOA_THU_CONG' %}selected{% endif %}>Khóa thủ công (gán 0)</option>
+        <option value="KHOA_TU_DONG" {% if filters.nguon_thay_doi == 'KHOA_TU_DONG' %}selected{% endif %}>Khóa tự động (gán 0)</option>
+        <option value="DUYET_YEU_CAU" {% if filters.nguon_thay_doi == 'DUYET_YEU_CAU' %}selected{% endif %}>Duyệt yêu cầu sửa điểm</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.grade_history') }}">Đặt lại</a>
+  </form>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Thời gian</th>
+          <th>Tác nhân</th>
+          <th>Nguồn</th>
+          <th>LHP / Học viên</th>
+          <th>Điểm cũ &rarr; Mới</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in data['items'] %}
+        <tr>
+          <td style="white-space: nowrap;">{{ format_utc_to_local(h.created_at) }}</td>
+          <td><code>{{ h.actor_username_snapshot }}</code></td>
+          <td>
+            {% if h.nguon_thay_doi == 'KHOA_TU_DONG' %}
+              {{ status_chip('Khóa tự động', 'warning') }}
+            {% elif h.nguon_thay_doi == 'KHOA_THU_CONG' %}
+              {{ status_chip('Khóa thủ công', 'warning') }}
+            {% elif h.nguon_thay_doi == 'DUYET_YEU_CAU' %}
+              {{ status_chip('Duyệt sửa điểm', 'success') }}
+            {% else %}
+              {{ status_chip('Nhập điểm', 'info') }}
+            {% endif %}
+          </td>
+          <td>
+            <code>{{ h.ma_lhp }}</code>
+            <div class="text-muted" style="font-size: 12px;">{{ h.ma_sv }} — {{ h.sv_ho_ten }}</div>
+          </td>
+          <td style="white-space: nowrap;">
+            <div>CC: {{ format_grade_10(h.old_diem_cc_10) }} &rarr; <strong>{{ format_grade_10(h.new_diem_cc_10) }}</strong></div>
+            <div>GK: {{ format_grade_10(h.old_diem_gk_10) }} &rarr; <strong>{{ format_grade_10(h.new_diem_gk_10) }}</strong></div>
+            <div>CK: {{ format_grade_10(h.old_diem_ck_10) }} &rarr; <strong>{{ format_grade_10(h.new_diem_ck_10) }}</strong></div>
+          </td>
+          <td>
+            {{ h.ghi_chu or '—' }}
+            {% if h.yeu_cau_id %}<div class="text-muted" style="font-size: 12px;">Yêu cầu #{{ h.yeu_cau_id }}</div>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('admin.grade_history'), filters) }}
+  {% else %}
+    {{ empty_state('Chưa có lịch sử thay đổi điểm nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

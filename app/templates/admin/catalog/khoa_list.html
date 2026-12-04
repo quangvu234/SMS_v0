@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, empty_state, pagination_bar %}
+
+{% block title %}Danh mục Khoa — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Danh mục Khoa{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <form method="get" class="inline-form" style="flex: 1;">
+      <input class="form-control" name="search" value="{{ search }}" placeholder="Tìm mã hoặc tên khoa..." style="max-width: 280px;">
+      <button type="submit" class="btn btn-secondary">Tìm</button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('admin.khoa_create') }}">+ Thêm khoa</a>
+  </div>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã khoa</th>
+          <th>Tên khoa</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data['items'] %}
+        <tr>
+          <td><code>{{ row.ma_khoa }}</code></td>
+          <td>{{ row.ten_khoa }}</td>
+          <td class="text-right">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.khoa_edit', khoa_id=row.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('admin.khoa_delete', khoa_id=row.id) }}" class="inline-form" data-confirm="Xóa khoa {{ row.ma_khoa }} - {{ row.ten_khoa }}?">
+              {{ csrf_input() }}
+              <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('admin.khoa_list'), {'search': search}) }}
+  {% else %}
+    {{ empty_state('Chưa có khoa nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

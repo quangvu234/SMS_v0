@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, grade_result_chip, lock_status_chip, pagination_bar, status_chip %}
+
+{% block title %}Lớp học phần của tôi — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Lớp học phần của tôi{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group" style="max-width: 280px;">
+      <label class="form-label" for="hoc_ky_id">Học kỳ</label>
+      <select class="form-control" id="hoc_ky_id" name="hoc_ky_id">
+        <option value="">Tất cả học kỳ</option>
+        {% for hk in semesters %}
+        <option value="{{ hk.id }}" {% if filters.hoc_ky_id == hk.id %}selected{% endif %}>{{ hk.ten_hoc_ky }} ({{ hk.nam_hoc }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('student.courses_list') }}">Đặt lại</a>
+  </form>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã LHP</th>
+          <th>Môn học</th>
+          <th>Học kỳ</th>
+          <th>Giảng viên</th>
+          <th class="text-center">TC</th>
+          <th>Hình thức</th>
+          <th class="text-center">CC</th>
+          <th class="text-center">GK</th>
+          <th class="text-center">CK</th>
+          <th class="text-center">ĐTK</th>
+          <th>Kết quả</th>
+          <th>Trạng thái LHP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data['items'] %}
+        <tr>
+          <td><code>{{ row.ma_lhp }}</code></td>
+          <td>{{ row.ten_mon }}<div class="text-muted" style="font-size: 12px;">{{ row.ma_mon }}</div></td>
+          <td>{{ row.ten_hoc_ky }} ({{ row.nam_hoc }})</td>
+          <td>{{ row.gv_ho_ten }}</td>
+          <td class="text-center">{{ row.so_tin_chi_snapshot }}</td>
+          <td>
+            {% if row.nguon_ghi_danh == 'RETAKE' %}
+              {{ status_chip('Học lại', 'warning') }}
+            {% else %}
+              {{ status_chip('Chính khóa', 'info') }}
+            {% endif %}
+          </td>
+          <td class="text-center">{{ format_grade_10(row.diem_cc_10) }}</td>
+          <td class="text-center">{{ format_grade_10(row.diem_gk_10) }}</td>
+          <td class="text-center">{{ format_grade_10(row.diem_ck_10) }}</td>
+          <td class="text-center"><strong>{{ format_tk_100(row.diem_tk_100) }}</strong></td>
+          <td>{{ grade_result_chip(row.dat, xep_loai_label(row.xep_loai)) }}</td>
+          <td>{{ lock_status_chip(row.trang_thai_diem) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('student.courses_list'), filters) }}
+  {% else %}
+    {{ empty_state('Bạn chưa được ghi danh vào lớp học phần nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

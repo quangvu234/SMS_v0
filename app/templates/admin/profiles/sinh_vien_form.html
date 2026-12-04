@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa hồ sơ học viên' if is_edit else 'Thêm học viên' }}{% endblock %}
+{% block page_title %}{{ 'Sửa hồ sơ học viên' if is_edit else 'Thêm học viên mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="ma_sv">Mã học viên</label>
+        <input class="form-control" id="ma_sv" name="ma_sv" value="{{ item.ma_sv or '' }}" maxlength="30" {% if is_edit %}readonly{% endif %} required>
+        {% if is_edit %}
+        <span class="form-help">Mã học viên cố định sau khi tạo (A-04).</span>
+        {% else %}
+        <span class="form-help">Dùng làm tên đăng nhập và mật khẩu mặc định ban đầu.</span>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ho_ten">Họ và tên</label>
+        <input class="form-control" id="ho_ten" name="ho_ten" value="{{ item.ho_ten or '' }}" maxlength="150" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ngay_sinh">Ngày sinh</label>
+        <input class="form-control" id="ngay_sinh" name="ngay_sinh" type="date" value="{{ item.ngay_sinh or '' }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="gioi_tinh">Giới tính</label>
+        <select class="form-control" id="gioi_tinh" name="gioi_tinh" required>
+          <option value="Nam" {% if item.gioi_tinh == 'Nam' %}selected{% endif %}>Nam</option>
+          <option value="Nữ" {% if item.gioi_tinh == 'Nữ' %}selected{% endif %}>Nữ</option>
+          <option value="Khác" {% if item.gioi_tinh == 'Khác' %}selected{% endif %}>Khác</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="lop_cn_id">Lớp chuyên ngành</label>
+        {% if is_edit and has_enrollments %}
+        <input type="hidden" name="lop_cn_id" value="{{ item.lop_cn_id }}">
+        <input class="form-control" value="{{ item.ma_lop }} — {{ item.ten_lop }}" readonly>
+        <span class="form-help">Đã có dữ liệu ghi danh, không cho chuyển lớp chuyên ngành (D19).</span>
+        {% else %}
+        <select class="form-control" id="lop_cn_id" name="lop_cn_id" required>
+          <option value="">-- Chọn lớp chuyên ngành --</option>
+          {% for cl in classes %}
+          <option value="{{ cl.id }}" {% if item.lop_cn_id|string == cl.id|string %}selected{% endif %}>
+            {{ cl.ma_lop }} — {{ cl.ten_cn }} ({{ cl.ma_khoa_ts }})
+          </option>
+          {% endfor %}
+        </select>
+        <span class="form-help">Khoa, chuyên ngành và khóa được tự suy ra từ lớp chuyên ngành.</span>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="trang_thai">Trạng thái học tập</label>
+        <select class="form-control" id="trang_thai" name="trang_thai" required>
+          {% for code, label in status_labels.items() %}
+          <option value="{{ code }}" {% if item.trang_thai == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email (tùy chọn)</label>
+        <input class="form-control" id="email" name="email" type="email" value="{{ item.email or '' }}" maxlength="120">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sdt">Số điện thoại (tùy chọn)</label>
+        <input class="form-control" id="sdt" name="sdt" value="{{ item.sdt or '' }}" maxlength="20">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="que_quan">Quê quán (tùy chọn)</label>
+      <input class="form-control" id="que_quan" name="que_quan" value="{{ item.que_quan or '' }}" maxlength="150">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu hồ sơ</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.sinh_vien_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

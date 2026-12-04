@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, status_chip %}
+
+{% block title %}Yêu cầu sửa điểm — {{ kq.ma_sv }}{% endblock %}
+{% block page_title %}Gửi yêu cầu sửa điểm sau khóa{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('lecturer.courses_list') }}">Lớp phụ trách</a>
+  <span>/</span>
+  <a href="{{ url_for('lecturer.course_detail', lhp_id=kq.lop_hoc_phan_id) }}">{{ kq.ma_lhp }}</a>
+  <span>/</span>
+  <span>Yêu cầu sửa điểm ({{ kq.ma_sv }})</span>
+</div>
+
+<div class="card" style="max-width: 680px;">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ kq.ma_sv }} — {{ kq.ho_ten }}</h2>
+      <div class="text-muted" style="font-size: 13px;">
+        LHP: <strong>{{ kq.ma_lhp }}</strong> ({{ kq.ma_mon }} — {{ kq.ten_mon }})
+      </div>
+    </div>
+    {{ status_chip('Đã khóa điểm', 'neutral') }}
+  </div>
+
+  <div class="grid-3" style="margin-bottom: 16px;">
+    <div class="stat-card">
+      <div class="stat-label">CC hiện tại</div>
+      <div class="stat-value" style="font-size: 18px;">{{ format_grade_10(kq.diem_cc_10) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">GK hiện tại</div>
+      <div class="stat-value" style="font-size: 18px;">{{ format_grade_10(kq.diem_gk_10) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CK hiện tại</div>
+      <div class="stat-value" style="font-size: 18px;">{{ format_grade_10(kq.diem_ck_10) }}</div>
+    </div>
+  </div>
+
+  {% if pending %}
+  <div class="snackbar snackbar-warning" role="status">
+    <span>Kết quả này đang có yêu cầu #{{ pending.id }} ở trạng thái Chờ duyệt. Không thể gửi thêm yêu cầu mới (BRL-19).</span>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-secondary" href="{{ url_for('lecturer.course_detail', lhp_id=kq.lop_hoc_phan_id) }}">Quay lại</a>
+  </div>
+  {% else %}
+  <form method="post">
+    {{ csrf_input() }}
+    <p class="form-help" style="margin-top: 0;">Chỉ nhập các trường điểm cần thay đổi (bỏ trống trường muốn giữ nguyên).</p>
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label" for="new_cc">Điểm CC mới</label>
+        <input class="form-control" id="new_cc" name="new_cc" type="number" step="0.1" min="0" max="10" value="{{ form.new_cc or '' }}" placeholder="Giữ nguyên">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="new_gk">Điểm GK mới</label>
+        <input class="form-control" id="new_gk" name="new_gk" type="number" step="0.1" min="0" max="10" value="{{ form.new_gk or '' }}" placeholder="Giữ nguyên">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="new_ck">Điểm CK mới</label>
+        <input class="form-control" id="new_ck" name="new_ck" type="number" step="0.1" min="0" max="10" value="{{ form.new_ck or '' }}" placeholder="Giữ nguyên">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ly_do">Lý do sửa điểm</label>
+      <textarea class="form-control" id="ly_do" name="ly_do" rows="3" maxlength="500" required>{{ form.ly_do or '' }}</textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Gửi yêu cầu sửa điểm</button>
+      <a class="btn btn-secondary" href="{{ url_for('lecturer.course_detail', lhp_id=kq.lop_hoc_phan_id) }}">Hủy</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, empty_state, pagination_bar, status_chip %}
+
+{% block title %}Quản lý Giảng viên — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Quản lý Hồ sơ Giảng viên{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Danh sách giảng viên</h2>
+    <a class="btn btn-primary" href="{{ url_for('admin.giang_vien_create') }}">+ Thêm giảng viên</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Mã GV / Họ tên</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="khoa_id">Khoa</label>
+      <select class="form-control" id="khoa_id" name="khoa_id">
+        <option value="">Tất cả khoa</option>
+        {% for k in khoas %}
+        <option value="{{ k.id }}" {% if filters.khoa_id == k.id %}selected{% endif %}>{{ k.ten_khoa }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.giang_vien_list') }}">Đặt lại</a>
+  </form>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã GV</th>
+          <th>Họ tên</th>
+          <th>Khoa</th>
+          <th>Học vị</th>
+          <th>Liên hệ</th>
+          <th>Tài khoản</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gv in data['items'] %}
+        <tr>
+          <td><code>{{ gv.ma_gv }}</code></td>
+          <td>{{ gv.ho_ten }}</td>
+          <td>{{ gv.ten_khoa }}</td>
+          <td>{{ gv.hoc_vi or '—' }}</td>
+          <td>
+            {{ gv.email or '—' }}
+            {% if gv.sdt %}<div class="text-muted" style="font-size: 12px;">{{ gv.sdt }}</div>{% endif %}
+          </td>
+          <td>
+            {% if gv.is_active %}
+              {{ status_chip('Mở', 'success') }}
+            {% else %}
+              {{ status_chip('Khóa', 'error') }}
+            {% endif %}
+          </td>
+          <td class="text-right">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.giang_vien_edit', gv_id=gv.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('admin.giang_vien_delete', gv_id=gv.id) }}" class="inline-form" data-confirm="Xóa hồ sơ giảng viên {{ gv.ma_gv }} - {{ gv.ho_ten }} và tài khoản liên kết?">
+              {{ csrf_input() }}
+              <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('admin.giang_vien_list'), filters) }}
+  {% else %}
+    {{ empty_state('Không tìm thấy giảng viên nào.') }}
+  {% endif %}
+</div>
+{% endblock %}

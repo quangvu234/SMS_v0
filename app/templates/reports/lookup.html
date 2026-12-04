@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, lock_status_chip, pagination_bar, status_chip, xep_loai_chip %}
+
+{% block title %}Tra cứu điểm — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Tra cứu điểm{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Bộ lọc tra cứu điểm</h2>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a class="btn btn-sm {{ 'btn-primary' if mode == 'student' else 'btn-secondary' }}"
+         href="{{ url_for('reports.lookup', mode='student') }}">Theo Học viên / Lớp chuyên ngành</a>
+      <a class="btn btn-sm {{ 'btn-primary' if mode == 'lhp' else 'btn-secondary' }}"
+         href="{{ url_for('reports.lookup', mode='lhp') }}">Theo Lớp học phần</a>
+    </div>
+  </div>
+
+  <form method="get" action="{{ url_for('reports.lookup') }}" class="filter-bar" data-sync-filters>
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <input type="hidden" name="submitted" value="1">
+
+    {% if mode == 'student' %}
+    <div class="form-group">
+      <label class="form-label" for="khoa_id">Khoa</label>
+      <select class="form-control" id="khoa_id" name="khoa_id">
+        <option value="">Tất cả khoa</option>
+        {% for k in khoas %}
+        <option value="{{ k.id }}" {% if filters.khoa_id == k.id %}selected{% endif %}>{{ k.ten_khoa }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="chuyen_nganh_id">Chuyên ngành</label>
+      <select class="form-control" id="chuyen_nganh_id" name="chuyen_nganh_id">
+        <option value="">Tất cả chuyên ngành</option>
+        {% for m in majors %}
+        <option value="{{ m.id }}" data-khoa-id="{{ m.khoa_id }}" {% if filters.chuyen_nganh_id == m.id %}selected{% endif %}>{{ m.ten_cn }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="khoa_ts_id">Khóa tuyển sinh</label>
+      <select class="form-control" id="khoa_ts_id" name="khoa_ts_id">
+        <option value="">Tất cả khóa</option>
+        {% for c in cohorts %}
+        <option value="{{ c.id }}" {% if filters.khoa_ts_id == c.id %}selected{% endif %}>{{ c.ma_khoa_ts }} ({{ c.nam_nhap_hoc }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="lop_cn_id">Lớp chuyên ngành</label>
+      <select class="form-control" id="lop_cn_id" name="lop_cn_id">
+        <option value="">Tất cả lớp</option>
+        {% for cl in classes %}
+        <option value="{{ cl.id }}" data-khoa-id="{{ cl.khoa_id }}" data-cn-id="{{ cl.chuyen_nganh_id }}" data-kts-id="{{ cl.khoa_ts_id }}" {% if filters.lop_cn_id == cl.id %}selected{% endif %}>{{ cl.ma_lop }} — {{ cl.ten_lop }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="nam_bat_dau">Năm học</label>
+      <select class="form-control" id="nam_bat_dau" name="nam_bat_dau">
+        <option value="">Tất cả năm học</option>
+        {% for yr in academic_years %}
+        <option value="{{ yr.nam_bat_dau }}" {% if filters.nam_bat_dau == yr.nam_bat_dau %}selected{% endif %}>{{ yr.nam_hoc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="so_hoc_ky">Học kỳ</label>
+      <select class="form-control" id="so_hoc_ky" name="so_hoc_ky">
+        <option value="">Tất cả học kỳ</option>
+        <option value="1" {% if filters.so_hoc_ky == 1 %}selected{% endif %}>HK1</option>
+        <option value="2" {% if filters.so_hoc_ky == 2 %}selected{% endif %}>HK2</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="search">Mã HV / Họ tên</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}" placeholder="VD: SV220101">
+    </div>
+    {% else %}
+    <div class="form-group">
+      <label class="form-label" for="khoa_ts_id">Khóa tuyển sinh</label>
+      <select class="form-control" id="khoa_ts_id" name="khoa_ts_id">
+        <option value="">Tất cả khóa</option>
+        {% for c in cohorts %}
+        <option value="{{ c.id }}" {% if filters.khoa_ts_id == c.id %}selected{% endif %}>{{ c.ma_khoa_ts }} ({{ c.nam_nhap_hoc }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="nam_bat_dau">Năm học</label>
+      <select class="form-control" id="nam_bat_dau" name="nam_bat_dau">
+        <option value="">Tất cả năm học</option>
+        {% for yr in academic_years %}
+        <option value="{{ yr.nam_bat_dau }}" {% if filters.nam_bat_dau == yr.nam_bat_dau %}selected{% endif %}>{{ yr.nam_hoc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="so_hoc_ky">Học kỳ</label>
+      <select class="form-control" id="so_hoc_ky" name="so_hoc_ky">
+        <option value="">Tất cả học kỳ</option>
+        <option value="1" {% if filters.so_hoc_ky == 1 %}selected{% endif %}>HK1</option>
+        <option value="2" {% if filters.so_hoc_ky == 2 %}selected{% endif %}>HK2</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="mon_hoc_id">Môn học</label>
+      <select class="form-control" id="mon_hoc_id" name="mon_hoc_id">
+        <option value="">Tất cả môn học</option>
+        {% for mh in subjects %}
+        <option value="{{ mh.id }}" {% if filters.mon_hoc_id == mh.id %}selected{% endif %}>{{ mh.ma_mon }} — {{ mh.ten_mon }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="trang_thai_diem">Trạng thái khóa</label>
+      <select class="form-control" id="trang_thai_diem" name="trang_thai_diem">
+        <option value="">Tất cả</option>
+        <option value="CHUA_KHOA" {% if filters.trang_thai_diem == 'CHUA_KHOA' %}selected{% endif %}>Chưa khóa</option>
+        <option value="DA_KHOA" {% if filters.trang_thai_diem == 'DA_KHOA' %}selected{% endif %}>Đã khóa</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="search">Mã LHP / Môn học</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}" placeholder="VD: IT101">
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary">Tra cứu điểm</button>
+    <a class="btn btn-secondary" href="{{ url_for('reports.lookup', mode=mode) }}">Đặt lại</a>
+  </form>
+</div>
+
+{% if not has_query %}
+<div class="card">
+  {{ empty_state('Chưa thực hiện tra cứu. Vui lòng chọn Khóa, Lớp, Năm học, Học kỳ hoặc nhập từ khóa rồi nhấn "Tra cứu điểm".') }}
+</div>
+{% elif mode == 'student' %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Kết quả tra cứu theo Học viên / Lớp chuyên ngành</h2>
+    <span class="text-muted">Bấm <strong>Chi tiết</strong> để xem điểm từng môn theo năm học và học kỳ</span>
+  </div>
+  {% if data.rows %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã HV</th>
+          <th>Họ tên</th>
+          <th>Lớp CN</th>
+          <th class="text-center">Số lượt môn</th>
+          {% if data.term_label %}
+          <th class="text-center">{{ data.term_label }}</th>
+          {% endif %}
+          <th class="text-center">ĐTB tích lũy</th>
+          <th class="text-center">TC đạt / TC có ĐTK</th>
+          <th>Xếp loại tích lũy</th>
+          <th class="text-right">Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in data.rows %}
+        {% set sv = item.student %}
+        <tr>
+          <td><code>{{ sv.ma_sv }}</code></td>
+          <td>
+            {{ sv.ho_ten }}
+            <div class="text-muted" style="font-size: 12px;">{{ status_labels.get(sv.trang_thai, sv.trang_thai) }}</div>
+          </td>
+          <td>{{ sv.ma_lop }}</td>
+          <td class="text-center">{{ item.enrollments|length }}</td>
+          {% if data.term_label %}
+          <td class="text-center"><strong>{{ item.term_metrics.gpa_str }}</strong></td>
+          {% endif %}
+          <td class="text-center"><strong>{{ item.cumulative_metrics.gpa_str }}</strong></td>
+          <td class="text-center">{{ item.cumulative_metrics.passed_credits }} / {{ item.cumulative_metrics.graded_credits }}</td>
+          <td>
+            {% if item.cumulative_metrics.gpa is not none %}
+              {{ xep_loai_chip(item.cumulative_metrics.xep_loai) }}
+            {% else %}
+              <span class="text-muted">Chưa xác định</span>
+            {% endif %}
+          </td>
+          <td class="text-right">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('reports.student_transcript', sv_id=sv.id) }}">Chi tiết</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('reports.lookup'), filters) }}
+  {% else %}
+    {{ empty_state('Không có học viên nào phù hợp với điều kiện tra cứu.') }}
+  {% endif %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Kết quả tra cứu theo Lớp học phần</h2>
+  </div>
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Mã LHP</th>
+          <th>Môn học</th>
+          <th>Năm học / Kỳ</th>
+          <th>Khóa</th>
+          <th>Giảng viên</th>
+          <th class="text-center">TC</th>
+          <th class="text-center">Đủ điểm / Sĩ số</th>
+          <th>Trạng thái</th>
+          <th class="text-right">Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in data['items'] %}
+        <tr>
+          <td><code>{{ item.ma_lhp }}</code></td>
+          <td>{{ item.ten_mon }}<div class="text-muted" style="font-size: 12px;">{{ item.ma_mon }}</div></td>
+          <td>{{ item.nam_hoc }} — {{ item.ten_hoc_ky }}</td>
+          <td>{{ item.ma_khoa_ts }}</td>
+          <td>{{ item.gv_ho_ten }}</td>
+          <td class="text-center">{{ item.so_tin_chi_snapshot }}</td>
+          <td class="text-center">{{ item.so_du_diem }} / {{ item.si_so }}</td>
+          <td>{{ lock_status_chip(item.trang_thai_diem) }}</td>
+          <td class="text-right">
+            <a class="btn btn-primary btn-sm" href="{{ url_for('reports.lhp_transcript', lhp_id=item.id) }}">Xem bảng điểm</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('reports.lookup'), filters) }}
+  {% else %}
+    {{ empty_state('Không có lớp học phần nào phù hợp với điều kiện tra cứu.') }}
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

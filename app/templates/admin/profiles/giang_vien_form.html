@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa hồ sơ giảng viên' if is_edit else 'Thêm giảng viên' }}{% endblock %}
+{% block page_title %}{{ 'Sửa hồ sơ giảng viên' if is_edit else 'Thêm giảng viên mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="ma_gv">Mã giảng viên</label>
+        <input class="form-control" id="ma_gv" name="ma_gv" value="{{ item.ma_gv or '' }}" maxlength="30" {% if is_edit %}readonly{% endif %} required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ho_ten">Họ và tên</label>
+        <input class="form-control" id="ho_ten" name="ho_ten" value="{{ item.ho_ten or '' }}" maxlength="150" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="khoa_id">Khoa công tác</label>
+        <select class="form-control" id="khoa_id" name="khoa_id" required>
+          <option value="">-- Chọn khoa --</option>
+          {% for k in khoas %}
+          <option value="{{ k.id }}" {% if item.khoa_id|string == k.id|string %}selected{% endif %}>{{ k.ma_khoa }} — {{ k.ten_khoa }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="hoc_vi">Học vị (tùy chọn)</label>
+        <input class="form-control" id="hoc_vi" name="hoc_vi" value="{{ item.hoc_vi or '' }}" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email (tùy chọn)</label>
+        <input class="form-control" id="email" name="email" type="email" value="{{ item.email or '' }}" maxlength="120">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sdt">Số điện thoại (tùy chọn)</label>
+        <input class="form-control" id="sdt" name="sdt" value="{{ item.sdt or '' }}" maxlength="20">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu hồ sơ</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.giang_vien_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

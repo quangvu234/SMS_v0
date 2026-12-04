@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import empty_state, grade_result_chip, lock_status_chip, status_chip, xep_loai_chip %}
+
+{% block title %}Bảng điểm {{ data.student.ma_sv }} — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Bảng điểm Cá nhân{% endblock %}
+
+{% block content %}
+{% if current_actor and current_actor.role in ['ADMIN', 'LECTURER'] %}
+<div class="breadcrumbs">
+  <a href="{{ url_for('reports.lookup') }}">Tra cứu điểm</a>
+  <span>/</span>
+  <span>{{ data.student.ma_sv }}</span>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">{{ data.student.ma_sv }} — {{ data.student.ho_ten }}</h2>
+      <div class="text-muted" style="font-size: 13px; margin-top: 4px;">
+        Lớp: <strong>{{ data.student.ma_lop }}</strong> &bull;
+        Chuyên ngành: <strong>{{ data.student.ten_cn }}</strong> &bull;
+        Khoa: <strong>{{ data.student.ten_khoa }}</strong> &bull;
+        Khóa: <strong>{{ data.student.ma_khoa_ts }}</strong>
+      </div>
+    </div>
+    <div>
+      {{ status_chip(status_labels.get(data.student.trang_thai, data.student.trang_thai), 'info') }}
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom: 12px;">
+    <div class="stat-card">
+      <div class="stat-label">ĐTB tích lũy</div>
+      <div class="stat-value">{{ data.cumulative.gpa_str }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Xếp loại tích lũy</div>
+      <div class="stat-value" style="font-size: 18px; margin-top: 6px;">{{ xep_loai_chip(data.cumulative.xep_loai) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tín chỉ đạt tích lũy</div>
+      <div class="stat-value">{{ data.cumulative.passed_credits }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tổng tín chỉ có ĐTK</div>
+      <div class="stat-value">{{ data.cumulative.graded_credits }}</div>
+    </div>
+  </div>
+  <p class="form-help" style="margin: 0;">
+    Mỗi môn học chỉ lấy lần học gần nhất đã có đủ ĐTK (nhãn <strong>Lần tính tích lũy</strong>) để tính ĐTB tích lũy và tín chỉ. Hệ thống không xếp hạng và không tự xét điều kiện tốt nghiệp.
+  </p>
+</div>
+
+{% if data.semesters %}
+  {% for sem in data.semesters %}
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Năm học {{ sem.nam_hoc }} — {{ sem.ten_hoc_ky }}</h3>
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <span>ĐTB học kỳ: <strong>{{ sem.metrics.gpa_str }}</strong></span>
+        {% if sem.metrics.gpa is not none %}
+          {{ xep_loai_chip(sem.metrics.xep_loai) }}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã LHP</th>
+            <th>Môn học</th>
+            <th class="text-center">TC</th>
+            <th>Lần học</th>
+            <th class="text-center">CC (10%)</th>
+            <th class="text-center">GK (30%)</th>
+            <th class="text-center">CK (60%)</th>
+            <th class="text-center">ĐTK</th>
+            <th>Kết quả</th>
+            <th>Ghi nhận</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in sem.rows %}
+          <tr>
+            <td><code>{{ r.ma_lhp }}</code></td>
+            <td>{{ r.ten_mon }}<div class="text-muted" style="font-size: 12px;">{{ r.ma_mon }}</div></td>
+            <td class="text-center">{{ r.so_tin_chi_snapshot }}</td>
+            <td>
+              {% if r.nguon_ghi_danh == 'RETAKE' %}
+                {{ status_chip('Học lại', 'warning') }}
+              {% else %}
+                {{ status_chip('Chính khóa', 'info') }}
+              {% endif %}
+            </td>
+            <td class="text-center">{{ format_grade_10(r.diem_cc_10) }}</td>
+            <td class="text-center">{{ format_grade_10(r.diem_gk_10) }}</td>
+            <td class="text-center">{{ format_grade_10(r.diem_ck_10) }}</td>
+            <td class="text-center"><strong>{{ format_tk_100(r.diem_tk_100) }}</strong></td>
+            <td>{{ grade_result_chip(r.dat, xep_loai_label(r.xep_loai)) }}</td>
+            <td>
+              {% if r.is_official %}{{ status_chip('Lần tính tích lũy', 'info') }}{% endif %}
+              {{ lock_status_chip(r.trang_thai_diem) }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card">
+    {{ empty_state('Học viên chưa có kết quả học tập nào.') }}
+  </div>
+{% endif %}
+{% endblock %}

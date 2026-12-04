@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input, empty_state, pagination_bar, status_chip %}
+
+{% block title %}Quản lý tài khoản — Hệ thống quản lý học viên{% endblock %}
+{% block page_title %}Quản lý tài khoản{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label class="form-label" for="search">Tìm theo username / họ tên</label>
+      <input class="form-control" id="search" name="search" value="{{ filters.search }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="role">Vai trò</label>
+      <select class="form-control" id="role" name="role">
+        <option value="">Tất cả</option>
+        <option value="ADMIN" {% if filters.role == 'ADMIN' %}selected{% endif %}>Quản trị viên</option>
+        <option value="LECTURER" {% if filters.role == 'LECTURER' %}selected{% endif %}>Giảng viên</option>
+        <option value="STUDENT" {% if filters.role == 'STUDENT' %}selected{% endif %}>Học viên</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="is_active">Trạng thái</label>
+      <select class="form-control" id="is_active" name="is_active">
+        <option value="">Tất cả</option>
+        <option value="1" {% if filters.is_active == '1' %}selected{% endif %}>Đang hoạt động</option>
+        <option value="0" {% if filters.is_active == '0' %}selected{% endif %}>Đã vô hiệu hóa</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Lọc</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin.accounts_list') }}">Đặt lại</a>
+  </form>
+
+  {% if data['items'] %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tên đăng nhập</th>
+          <th>Họ tên</th>
+          <th>Vai trò</th>
+          <th>Trạng thái</th>
+          <th>Đổi MK lần đầu</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for acc in data['items'] %}
+        <tr>
+          <td><code>{{ acc.username }}</code></td>
+          <td>{{ acc.display_name }}</td>
+          <td>{{ role_labels.get(acc.role, acc.role) }}</td>
+          <td>
+            {% if acc.is_active %}
+              {{ status_chip('Hoạt động', 'success') }}
+            {% else %}
+              {{ status_chip('Đã khóa', 'error') }}
+            {% endif %}
+          </td>
+          <td>
+            {% if acc.must_change_password %}
+              {{ status_chip('Chờ đổi mật khẩu', 'warning') }}
+            {% else %}
+              {{ status_chip('Đã đổi', 'neutral') }}
+            {% endif %}
+          </td>
+          <td class="text-right">
+            {% if acc.role != 'ADMIN' %}
+              {% if acc.is_active %}
+              <form method="post" action="{{ url_for('admin.account_deactivate', account_id=acc.id) }}" class="inline-form" data-confirm="Bạn chắc chắn muốn vô hiệu hóa tài khoản {{ acc.username }}?">
+                {{ csrf_input() }}
+                <button type="submit" class="btn btn-danger btn-sm">Khóa</button>
+              </form>
+              {% else %}
+              <form method="post" action="{{ url_for('admin.account_activate', account_id=acc.id) }}" class="inline-form" data-confirm="Mở khóa tài khoản {{ acc.username }}?">
+                {{ csrf_input() }}
+                <button type="submit" class="btn btn-secondary btn-sm">Mở khóa</button>
+              </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('admin.account_reset_password', account_id=acc.id) }}" class="inline-form" data-confirm="Đặt lại mật khẩu tài khoản {{ acc.username }} về mã định danh?">
+                {{ csrf_input() }}
+                <button type="submit" class="btn btn-secondary btn-sm">Đặt lại MK</button>
+              </form>
+            {% else %}
+              <span class="text-muted">Admin duy nhất</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination_bar(data.page, data.total_pages, data.total, url_for('admin.accounts_list'), filters) }}
+  {% else %}
+    {{ empty_state('Không có tài khoản nào phù hợp điều kiện lọc.') }}
+  {% endif %}
+</div>
+{% endblock %}

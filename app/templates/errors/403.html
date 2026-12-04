@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Không có quyền truy cập (403){% endblock %}
+{% block page_title %}Không có quyền truy cập{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <h2 class="card-title">403 — Truy cập bị từ chối</h2>
+  <p class="text-muted">{{ message or 'Bạn không có quyền truy cập chức năng hoặc dữ liệu này.' }}</p>
+  <a class="btn btn-primary" href="{{ url_for('main.index') }}">Về trang chủ</a>
+</div>
+{% endblock %}
+
+{% block guest_content %}
+<h1 class="card-title">403 — Truy cập bị từ chối</h1>
+<p class="text-muted">{{ message or 'Bạn không có quyền truy cập trang này.' }}</p>
+<a class="btn btn-primary" href="{{ url_for('auth.login') }}">Đăng nhập</a>
+{% endblock %}

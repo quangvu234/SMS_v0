@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'components/macros.html' import csrf_input %}
+
+{% block title %}{{ 'Sửa môn học' if is_edit else 'Thêm môn học' }}{% endblock %}
+{% block page_title %}{{ 'Sửa môn học' if is_edit else 'Thêm môn học mới' }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px;">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-group">
+      <label class="form-label" for="ma_mon">Mã môn học</label>
+      <input class="form-control" id="ma_mon" name="ma_mon" value="{{ item.ma_mon or '' }}" maxlength="30" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ten_mon">Tên môn học</label>
+      <input class="form-control" id="ten_mon" name="ten_mon" value="{{ item.ten_mon or '' }}" maxlength="150" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="so_tin_chi">Số tín chỉ</label>
+      <input class="form-control" id="so_tin_chi" name="so_tin_chi" type="number" min="1" max="30" value="{{ item.so_tin_chi or '' }}" required>
+      <span class="form-help">Thay đổi tín chỉ danh mục không ảnh hưởng tới các lớp học phần đã mở trước đó (D23).</span>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Lưu</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin.mon_hoc_list') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

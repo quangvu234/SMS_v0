@@ -1,0 +1,92 @@
+{% macro status_chip(text, variant='neutral') -%}
+<span class="chip chip-{{ variant }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro xep_loai_chip(xep_loai_text) -%}
+{% set variant_map = {
+  'Xuất sắc': 'xuat-sac',
+  'Giỏi': 'gioi',
+  'Khá': 'kha',
+  'Trung bình': 'trung-binh',
+  'Yếu': 'yeu'
+} %}
+<span class="chip chip-{{ variant_map.get(xep_loai_text, 'neutral') }}">{{ xep_loai_text }}</span>
+{%- endmacro %}
+
+{% macro grade_result_chip(dat, xep_loai_text) -%}
+{% set variant_map = {
+  'Xuất sắc': 'xuat-sac',
+  'Giỏi': 'gioi',
+  'Khá': 'kha',
+  'Trung bình': 'trung-binh',
+  'Yếu': 'yeu'
+} %}
+{% if dat == 1 %}
+  <span class="chip chip-{{ variant_map.get(xep_loai_text, 'success') }}">Đạt — {{ xep_loai_text }}</span>
+{% elif dat == 0 %}
+  <span class="chip chip-yeu">Không đạt — {{ xep_loai_text }}</span>
+{% else %}
+  <span class="chip chip-neutral">Chưa đủ điểm</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro lock_status_chip(trang_thai_diem) -%}
+{% if trang_thai_diem == 'DA_KHOA' %}
+  <span class="chip chip-neutral">Đã khóa</span>
+{% else %}
+  <span class="chip chip-info">Chưa khóa</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro breadcrumbs(items) -%}
+<nav class="breadcrumbs" aria-label="Điều hướng phân cấp">
+  {% for label, href in items %}
+    {% if not loop.last and href %}
+      <a href="{{ href }}">{{ label }}</a>
+      <span aria-hidden="true">/</span>
+    {% else %}
+      <span>{{ label }}</span>
+    {% endif %}
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{% macro csrf_input() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro empty_state(message) -%}
+<div class="empty-state">
+  <p>{{ message }}</p>
+</div>
+{%- endmacro %}
+
+{% macro pagination_bar(page, total_pages, total_items, base_url, extra_params=None) -%}
+{% if total_pages > 1 or total_items > 0 %}
+<div class="pagination" aria-label="Phân trang">
+  <span class="text-muted">Trang {{ page }} / {{ total_pages }} (Tổng {{ total_items }} bản ghi)</span>
+  {% if total_pages > 1 %}
+  <div class="pagination-links">
+    {% set q = extra_params or {} %}
+    {% if page > 1 %}
+    <a class="btn btn-secondary btn-sm" href="{{ base_url }}?page={{ page - 1 }}{% for k, v in q.items() if v %}&amp;{{ k }}={{ v|urlencode }}{% endfor %}">Trước</a>
+    {% endif %}
+    {% for p in range(1, total_pages + 1) %}
+      {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+        {% if p == page %}
+        <span class="btn btn-primary btn-sm" aria-current="page">{{ p }}</span>
+        {% else %}
+        <a class="btn btn-secondary btn-sm" href="{{ base_url }}?page={{ p }}{% for k, v in q.items() if v %}&amp;{{ k }}={{ v|urlencode }}{% endfor %}">{{ p }}</a>
+        {% endif %}
+      {% elif p == page - 3 or p == page + 3 %}
+        <span class="text-muted">…</span>
+      {% endif %}
+    {% endfor %}
+    {% if page < total_pages %}
+    <a class="btn btn-secondary btn-sm" href="{{ base_url }}?page={{ page + 1 }}{% for k, v in q.items() if v %}&amp;{{ k }}={{ v|urlencode }}{% endfor %}">Sau</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
